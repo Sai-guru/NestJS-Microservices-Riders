@@ -55,6 +55,26 @@ export class GatewayController {
       }
     }
 
+       // Alternative Without Destructuring 
+  // If you didn't use destructuring, you would have to access items by index, which is harder to read:
+
+//   const results = await Promise.all([
+//   ping('catalog', this.catalogClient),
+//   ping('search', this.searchClient),
+//   ping('media', this.mediaClient),
+// ]);
+
+// const ok = results.every((res) => res.ok);
+// return {
+//   ok,
+//   gateway: { service: 'gateway', timestamp: new Date().toISOString() },
+//   services: {
+//     catalog: results[0],
+//     search: results[1],
+//     media: results[2],
+//   },
+// };
+
        const [catalog, search, media] = await Promise.all([
         ping('catalog', this.catalogClient),
         ping('search', this.searchClient),
@@ -70,7 +90,7 @@ export class GatewayController {
         },
         services:{catalog, search, media},
       }
-    }
 
+    }
   }
 
