@@ -1,40 +1,239 @@
-Here are the exact terminal commands to initialize, structure, install dependencies, and run your NestJS microservices monorepo using pnpm:
+NestJS Microservices Monorepo Setup - Using pnpm
+
+This workspace uses NestJS monorepo apps, a shared libs folder, RabbitMQ,
+and a shared RPC library. The commands below match this project.
 
 1. Initialize the Workspace
+
 pnpm dlx @nestjs/cli new . --skip-git
 
--> choose npm or pnpm or bun ..
-
-2. Generate the Microservice App
-pnpm dlx @nestjs/cli generate app <service-name>
+When pnpm asks for a package manager, choose pnpm.
+Keep the monorepo as the project root.
 
 
-3. Install Microservices Package
+2. Install Required Packages
 
-pnpm add @nestjs/microservices
-
-
-4. Run the Applications (Use Separate Terminals)
-
-• Terminal 1 (Start Gateway):bash
-pnpm exec nest start nestjs-trial --watch
-Use code with caution.
-• Terminal 2 (Start Microservice):bash
-pnpm exec nest start auth-service --watch
+pnpm add @nestjs/microservices @nestjs/mongoose mongoose @nestjs/config amqplib amqp-connection-manager rxjs
+pnpm add reflect-metadata
 
 
+3. Generate Applications
+
+Gateway:
+pnpm dlx @nestjs/cli generate app gateway
+
+Catalog microservice:
+pnpm dlx @nestjs/cli generate app catalog
+
+Search microservice:
+pnpm dlx @nestjs/cli generate app search
+
+Media microservice:
+pnpm dlx @nestjs/cli generate app media
 
 
-my-workspace/
+4. Generate the Shared RPC Library
+
+A library in libs/ is shared code. It is not a running HTTP application.
+It can contain shared RPC services, constants, DTOs, interfaces, transports,
+and other code used by multiple apps.
+
+Create the library:
+pnpm dlx @nestjs/cli generate library rpc
+
+Create the library service:
+pnpm dlx @nestjs/cli generate service rpc --project rpc
+
+The result should look like this:
+
+libs/rpc/
+├── src/
+│   ├── rpc.module.ts
+│   ├── rpc.service.ts
+│   └── index.ts
+└── tsconfig.lib.json
+
+Update libs/rpc/src/index.ts to export the shared code:
+
+export * from './rpc.module.js';
+export * from './rpc.service.js';
+
+After creating the RPC module, import it wherever it is needed:
+
+import { RpcModule } from '@app/rpc';
+
+Nest CLI registers the library alias in tsconfig.json. For example:
+
+"paths": {
+  "@app/rpc": ["./libs/rpc/src/index.ts"],
+  "@app/rpc/*": ["./libs/rpc/src/*"]
+}
+
+
+5. Add an RPC Controller Pattern
+
+Each microservice listens for named RPC messages using @MessagePattern().
+
+Example:
+
+@MessagePattern('service.catalog.ping')
+ping() {
+  return { ok: true, service: 'catalog' };
+}
+
+The gateway sends the matching request using ClientProxy.send():
+
+client.send('service.catalog.ping', { from: 'gateway' })
+
+The complete RPC flow is:
+
+HTTP client
+  -> Gateway HTTP route
+  -> ClientProxy
+  -> RabbitMQ queue
+  -> Microservice @MessagePattern()
+  -> response back to Gateway
+
+
+6. Configure RabbitMQ
+
+RabbitMQ is the Stage 2 transport. It replaces direct TCP when multiple
+services need to communicate through queues.
+
+Start RabbitMQ with Docker:
+
+docker run -d --name rabbitmq \
+  -p 5672:5672 \
+  -p 15672:15672 \
+  rabbitmq:3-management
+
+Management UI:
+http://localhost:15672
+
+Default login:
+username: guest
+password: guest
+
+Docker Desktop users can also create this container from the Images or
+Containers section and expose ports 5672 and 15672.
+
+
+7. Environment Variables
+
+Create a .env file if needed:
+
+RABBITMQ_URL=amqp://localhost:5672
+CATALOG_QUEUE=catalog_queue
+SEARCH_QUEUE=search_queue
+MEDIA_QUEUE=media_queue
+GATEWAY_PORT=4000
+MONGO_URI_USERS=mongodb://localhost:27017/users
+
+Gateway registered queues:
+
+- CATALOG_CLIENT -> catalog_queue
+- SEARCH_CLIENT  -> search_queue
+- MEDIA_CLIENT   -> media_queue
+
+Each microservice must listen on the same queue that the gateway uses.
+The Gateway is HTTP and defaults to port 4000. The microservices are
+RabbitMQ-only and do not expose HTTP ports.
+
+
+8. Project Structure
+
+NestJS-Microservices-Riders/
 ├── apps/
-│   ├── nestjs-trial/          <-- Main Gateway Application (Original App)
+│   ├── gateway/               <-- HTTP Gateway
 │   │   └── src/
 │   │       ├── main.ts
-│   │       └── app.module.ts
-│   └── auth-service/          <-- Target Microservice
+│   │       ├── gateway.module.ts
+│   │       └── gateway.controller.ts
+│   ├── catalog/               <-- RMQ Catalog Microservice
+│   ├── search/                <-- RMQ Search Microservice
+│   ├── media/                 <-- RMQ Media Microservice
+│   └── nestjs-microservices-Riders/
+├── libs/
+│   └── rpc/                   <-- Shared RPC Library
 │       └── src/
-│           ├── main.ts
-│           └── auth-service.module.ts
-├── nest-cli.json              <-- Configures the Rspack builder
+├── nest-cli.json              <-- Monorepo apps and libraries
 ├── package.json
-└── tsconfig.json
+├── pnpm-lock.yaml
+└── tsconfig.json              <-- Shared TypeScript and path aliases
+
+
+9. Run the Project
+
+Open separate terminals.
+
+Gateway:
+pnpm gateway
+
+Catalog:
+pnpm catalog
+
+Search:
+pnpm search-service
+
+Media:
+pnpm media
+
+The gateway health route checks all three RabbitMQ services:
+
+http://localhost:4000/health
+
+The endpoint should return:
+
+- ok: true when all services respond
+- ok: false when one or more services cannot be reached
+- gateway timestamp
+- catalog, search, and media results
+
+
+10. Stage 1 and Stage 2
+
+Stage 1: TCP transport
+- Transport.TCP
+- Host and port are used
+- Good for local direct communication
+- Service app still uses createMicroservice()
+
+Stage 2: RabbitMQ transport
+- Transport.RMQ
+- URL and queue name are used
+- Queues are independent per service
+- Better for the current microservices setup
+
+
+11. Common Nest CLI Commands
+
+Build the whole workspace:
+pnpm build
+
+Build one application:
+pnpm exec nest build gateway
+pnpm exec nest build catalog
+pnpm exec nest build search
+pnpm exec nest build media
+
+Generate a controller:
+pnpm dlx @nestjs/cli generate controller <name> --project <app-name>
+
+Generate a service:
+pnpm dlx @nestjs/cli generate service <name> --project <app-name>
+
+Generate another microservice app:
+pnpm dlx @nestjs/cli generate app <service-name>
+
+Generate another shared library:
+pnpm dlx @nestjs/cli generate library <library-name>
+
+
+12. Quick Troubleshooting
+
+- ECONNREFUSED: RabbitMQ is not running or RABBITMQ_URL is wrong.
+- Message timeout: the gateway queue name and microservice queue name do not match.
+- Gateway starts but health is false: catalog, search, or media is not running.
+- Queue not found: RabbitMQ creates the queue when a client or listener connects.
+- Module not found for @app/rpc: verify the paths in tsconfig.json and exports in libs/rpc/src/index.ts.
+- Mongoose connection fails: verify MONGO_URI_USERS and make sure MongoDB is running.
