@@ -1,9 +1,10 @@
-// import { Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 // import { RpcService } from './rpc.service.js';
 
-// @Module({
+@Module({
 //   providers: [RpcService],
 //   exports: [RpcService],
-// })
-// export class RpcModule {}
+})
+export class RpcModule {}
 
+// creating a list of centralized error codes.
