@@ -42,13 +42,13 @@ export class RpcAllExceptionFilter extends BaseRpcExceptionFilter {
     //handling those exceptions here
     const status = exception.getStatus?.();
     const ctx = host.switchToHttp();
-    const response = ctx.getResponse<Response>();
+    const resp = ctx.getResponse<Response>();
 
     if(status==400){
         const payload : RpcErrorPayload = {
             code : 'VALIDATION_ERROR',
-            message :'validation error',
-            details : response
+            message :'validation failed',
+            details : resp
         }
         return super.catch(new RpcException(payload), host);
 
@@ -56,7 +56,7 @@ export class RpcAllExceptionFilter extends BaseRpcExceptionFilter {
     const payload : RpcErrorPayload = {
         code : 'INTERNAL',
         message :'internal error',
-        details : response
+        details : resp
     }
     return super.catch(new RpcException(payload), host);
      

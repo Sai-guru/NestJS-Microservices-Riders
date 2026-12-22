@@ -5,6 +5,7 @@
 
 export type RpcErrorCode = 'BAD_REQUEST' |
     'UNAUTHORIZED' |
+    'VALIDATION_ERROR' |
     'FORBIDDEN' |
     'NOT_FOUND' |
     'CONFLICT' |
