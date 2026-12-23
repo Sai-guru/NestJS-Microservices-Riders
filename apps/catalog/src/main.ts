@@ -1,8 +1,10 @@
 import { NestFactory } from '@nestjs/core';
+// import { applyToMicroserviceLayer } from '../../../libs/rpc/src/index.js';
+// Alias equivalent: 
+import { applyToMicroserviceLayer } from '@app/rpc';
 import { CatalogModule } from './catalog.module.js';
 import { Logger } from '@nestjs/common';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-
 
 async function bootstrap() {
   // const app = await NestFactory.create(CatalogModule);
@@ -42,6 +44,13 @@ async function bootstrap() {
   },
 
 });
+
+//after the rpc setups , 
+// now this importing of exception filters
+  applyToMicroserviceLayer(app);
+
+
+
   app.enableShutdownHooks();
   
   await app.listen();

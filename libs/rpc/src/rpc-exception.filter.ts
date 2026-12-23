@@ -25,7 +25,7 @@
 
 import { Catch, ArgumentsHost } from '@nestjs/common';
 import { BaseRpcExceptionFilter, RpcException } from '@nestjs/microservices';
-import { RpcErrorPayload } from './rpc.types';
+import type { RpcErrorPayload } from './rpc.types.js';
 
 
 //this filter run -> inside the microservices process
