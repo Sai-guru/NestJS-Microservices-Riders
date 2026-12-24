@@ -2,10 +2,15 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "composite": true,
+    // "composite": true is enabled, 
+    // TypeScript strictly blocks importing any file that is not listed in "include".
     "declaration": true,
+    //before applyToMicroserviceLayer import -> "rootDir": "./src",
     "rootDir": "../..",
     "outDir": "../../dist/apps/catalog"
   },
-  "include": ["src/**/*", "../../libs/rpc/src/**/*"],
+  "include": ["src/**/*", 
+  // after applyToMicroserviceLayer import ->
+  "../../libs/rpc/src/**/*"],
   "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
 }
