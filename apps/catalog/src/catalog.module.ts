@@ -13,10 +13,11 @@ import { ProductService } from './products/products.service.js';
     
     //after product service and controller..
     ConfigModule.forRoot({
-      isGlobal: true // makes the ConfigService available globally without needing to import ConfigModule in other modules
+      isGlobal: true ,// makes the ConfigService available globally without needing to import ConfigModule in other modules
+      envFilePath: ['apps/catalog/.env', '.env'],
     }),
 
-    MongooseModule.forRoot(process.env.MONGO_URI as string),
+    MongooseModule.forRoot(process.env.MONGO_URI_CATALOG as string),
     MongooseModule.forFeature([{name: Product.name, schema:ProductSchema}]),
   ],
   controllers: [CatalogController, ProductController],
