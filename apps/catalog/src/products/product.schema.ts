@@ -30,7 +30,7 @@ export class Product {
     // @Prop({ required: true })
     // status : string;
 
-    @Prop({required:true,enum:['DRAFT','ACTIVE'],default:'DRAFT'})
+    @Prop({ type: String, required: true, enum: ['DRAFT', 'ACTIVE'], default: 'DRAFT' })
     status : ProductStatus;
 
     @Prop({ required: false })
