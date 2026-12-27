@@ -7,6 +7,7 @@ import { Mongoose } from 'mongoose';
 import { MongooseModule } from '@nestjs/mongoose';
 import { UsersModule } from './users/user.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ProductsHttpController } from './products/products.controller.js';
 
 @Module({
   imports: [
@@ -63,7 +64,9 @@ import { AuthModule } from './auth/auth.module.js';
 
   
   ],
-  controllers: [GatewayController],
+  controllers: [GatewayController,
+    ProductsHttpController
+  ],
   providers: [GatewayService],
 })
 export class GatewayModule {}

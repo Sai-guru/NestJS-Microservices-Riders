@@ -6,7 +6,8 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "scripts": {
+  
+  "before_scripts_libs/rpc": {
     "build": "nest build",
     "deploy": "nest deploy",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
@@ -23,8 +24,32 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "viapps/nestjs-microservices-Riders/test run --config ./vitest.config.e2e.ts"
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
   },
+
+  "$main":"below scripts are for the main project, after the rpc library setups with other services",
+    "scripts": {
+    "$build:rpc": "nest build rpc",
+    "build:rpc": "tsc -b libs/rpc/tsconfig.lib.json",
+    "build": "pnpm build:rpc && nest build gateway && nest build catalog && nest build media && nest build search",
+    "deploy": "nest deploy",
+    "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
+    "start": "nest start gateway",
+    "start:dev": "nest start gateway --watch",
+    "gateway": "pnpm build:rpc && nest start gateway --watch",
+    "catalog": "pnpm build:rpc && nest start catalog --watch",
+    "media": "pnpm build:rpc && nest start media --watch",
+    "search-service": "pnpm build:rpc && nest start search --watch",
+    "start:debug": "nest start gateway --debug --watch",
+    "start:prod": "node dist/apps/gateway/main",
+    "lint": "oxlint apps/ libs/",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "test:debug": "vitest --inspect-brk --no-file-parallelism",
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+  },
+
   "dependencies": {
     "@clerk/backend": "^3.20.1",
     "@nestjs/common": "^12.0.1",

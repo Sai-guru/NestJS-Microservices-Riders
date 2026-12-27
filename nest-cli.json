@@ -1,7 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
-  "sourceRoot": ".",
+
+   "$sourceRootBefore-apps/gateway/src": ".",
+
+   "sourceRoot": "apps/gateway/src",
   "compilerOptions": {
     "deleteOutDir": true,
     "builder": "rspack"
@@ -37,15 +40,6 @@
       "sourceRoot": "apps/media/src",
       "compilerOptions": {
         "tsConfigPath": "apps/media/tsconfig.app.json"
-      }
-    },
-    "nestjs-microservices-Riders": {
-      "type": "application",
-      "root": "apps/nestjs-microservices-Riders",
-      "entryFile": "main",
-      "sourceRoot": "apps/nestjs-microservices-Riders/src",
-      "compilerOptions": {
-        "tsConfigPath": "apps/nestjs-microservices-Riders/tsconfig.app.json"
       }
     },
     "rpc": {

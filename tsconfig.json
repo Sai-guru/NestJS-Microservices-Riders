@@ -32,8 +32,11 @@
   },
   "files": [],
   "references": [
+    // {
+    //   "path": "./apps/nestjs-microservices-Riders/tsconfig.app.json"
+    // },
     {
-      "path": "./apps/nestjs-microservices-Riders/tsconfig.app.json"
+      "path": "./libs/rpc/tsconfig.lib.json"
     },
     {
       "path": "./apps/gateway/tsconfig.app.json"
