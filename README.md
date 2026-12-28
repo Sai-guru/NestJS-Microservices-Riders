@@ -96,3 +96,4 @@ This project is actively being developed. Deployment hardening, complete search 
 Arch Linux | TypeScript | NestJS | PostgreSQL
 
 Always feel free to discuss...
+
