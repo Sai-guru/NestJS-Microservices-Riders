@@ -15,23 +15,24 @@ export class GatewayController {
   ) {}
 
   @Get()
+  @Public()
   getHello(): string {
     return this.gatewayService.getHello();
   }
 
-  // @Get('/health')
-  // healthCheck(): any {
+  @Get('/TrialHealth')
+  @Public()
+  healthCheck(): any {
 
-  //   return {
-  //    ok: true,
-  //     service: 'Gateway Service',
-  //     timestamp: new Date().toLocaleDateString(),
-  //   }
-  // }
+    return {
+     ok: true,
+      service: 'Gateway Service',
+      timestamp: new Date().toLocaleDateString(),
+    }
+  }
 
   //as of now all routes are guarded by def ult , then for some few routes we can keep it public
   @Get('health')
-  @Public()
   async health() {
     const ping  = async(serviceName : string,client : ClientProxy) => {
       try{
@@ -92,5 +93,4 @@ export class GatewayController {
       }
 
     }
-  }
-
+}

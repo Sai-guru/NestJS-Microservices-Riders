@@ -1,9 +1,11 @@
-import { Body, Controller, Inject, Post } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import type { UserContext } from '../auth/auth.types.js';
 import { mapRpcErrorToHttp } from '@app/rpc';
 import { firstValueFrom } from 'rxjs';
+import { AdminOnly } from '../auth/admin.decorator.js';
+import { Public } from '../auth/public.decorator.js';
 
 type Product = {
     _id : string;
@@ -26,8 +28,10 @@ export class ProductsHttpController {
         @Inject('MEDIA_CLIENT') private readonly mediaClient: ClientProxy,
     ) {}
     
+//media and image logic later placeholder
 
     @Post('/products')
+    @AdminOnly()
     async createProd(
         @CurrentUser() user : UserContext,
         @Body() body: { name: string; description: string; price: number; status?: string ; imageUrl? : string }
@@ -51,6 +55,29 @@ export class ProductsHttpController {
 
         return product;        
     }
+
+    @Get('products')
+    @Public()
+    async listProducts() {
+        try{
+            return await firstValueFrom(this.catalogClient.send('product.list', {}))
+
+
+        }catch(err){ mapRpcErrorToHttp(err) }
+
+    }
+
+    @Get('products/:id')
+    @Public()
+    //here must pass the id bcos this is gonna receive the payload check catalog products controller file
+    async getProductById(@Param('id') id: string ) {
+        try {
+            return await firstValueFrom(this.catalogClient.send('product.getById', { id }));
+
+        }catch(err){ mapRpcErrorToHttp(err) }
+    }
+
+
 
 
 }

@@ -6,10 +6,10 @@ import { MessagePattern } from '@nestjs/microservices';
 export class CatalogController {
   constructor(private readonly catalogService: CatalogService) {}
 
-  // @Get('health')
-  // getHello(): string {
-  //   return this.catalogService.getHello();
-  // }
+  @Get('health')
+  getHello(): string {
+    return this.catalogService.getHello();
+  }
 
   @MessagePattern('service.catalog.ping')
   ping(): any {

@@ -1,0 +1,27 @@
+
+//new user registration process
+STEP 1 - 
+OPEN postman or etc , and use this "https://api.clerk.com/v1/sessions" api with POST method
+
+step 2 -
+In the body of the request, include the user id from the clerk site after creating a new user.
+
+step 3 -
+in the header of the req , add a key-value pair for "Authorization"  "Bearer CLERK_SECRET_KEY-value" 
+
+step 4 -
+now u can see the response from the API, which will include the session information for the newly registered user.
+
+step 5 -
+Now copy the
+ example :->  "id":"sess_3O9jZuTkeyEArd2VxpO63JiVfF7" that value sess...etc
+
+step 6 -
+create another new POST request with the endpoint of https://api.clerk.com/v1/sessions/<id value from step 5>/tokens/test
+
+step 7 -
+repeat step 3 and hit enter,,,that is 
+
+step 8 -
+create a new GET req with http://localhost:4000/auth/me in the Authentication section choose Bearer Token and paste the jwt : "copy_this_value" which we got in step 6 and hit enter, you will get the user information in the response.
+then check the mongo db btw....
