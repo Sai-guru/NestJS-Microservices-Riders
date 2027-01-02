@@ -3,9 +3,15 @@
   "compilerOptions": {
     "composite": true,
     "declaration": true,
-    "rootDir": "./src",
+    // "rootDir": "./src",
+    "rootDir" :"../..",
     "outDir": "../../dist/apps/media"
   },
+    "references": [
+    {
+      "path": "../../libs/rpc/tsconfig.lib.json"
+    }
+  ],
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
 }

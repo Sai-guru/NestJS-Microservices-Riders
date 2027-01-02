@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { MediaModule } from './media.module.js';
 import { Logger } from '@nestjs/common';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { applyToMicroserviceLayer } from '@app/rpc';
 
 async function bootstrap() {
   // const app = await NestFactory.create(CatalogModule);
@@ -41,6 +42,9 @@ async function bootstrap() {
   },
 
 });
+//after the schema and dto
+applyToMicroserviceLayer(app);
+
   app.enableShutdownHooks();
   
   await app.listen();
