@@ -1,4 +1,4 @@
-import { ForbiddenException, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, UnauthorizedException } from "@nestjs/common";
 
 
 export function mapRpcErrorToHttp(err :  any) : never {
@@ -9,7 +9,7 @@ export function mapRpcErrorToHttp(err :  any) : never {
     const message = payload?.message ?? "Req failed";
 
     if(code === "BAD_REQUEST" || code === "VALIDATION_ERROR") {
-        throw new UnauthorizedException(message);
+        throw new BadRequestException(message);
     }
 
     if(code === "FORBIDDEN") {
@@ -21,11 +21,11 @@ export function mapRpcErrorToHttp(err :  any) : never {
     }
 
     if(code === "NOT_FOUND") {
-        throw new UnauthorizedException(message);
+        throw new NotFoundException(message);
     }
 
     if(code === "CONFLICT") {
-        throw new UnauthorizedException(message);
+        throw new ConflictException(message);
     }
 
     if(code === "INTERNAL") {
@@ -33,7 +33,5 @@ export function mapRpcErrorToHttp(err :  any) : never {
     }
 
     throw new InternalServerErrorException(message);
-
-
 
 }

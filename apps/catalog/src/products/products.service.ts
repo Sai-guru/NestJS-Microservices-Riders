@@ -17,9 +17,9 @@ export class ProductService {
     private missingFieldsRPCInput(input: {name : string , description : string , price : number , status? : ProductStatus,
         imageUrl? : string,createdByClerkUserId : string}) {
 
-        if(!input.name || !input.description || !input.price || !input.createdByClerkUserId) rpcBadRequest('Missing required fields');
-        if(input.price <= 0 || isNaN(input.price)) rpcBadRequest('Price must be a positive number');
-        if(input.status && !['DRAFT','ACTIVE'].includes(input.status)) rpcBadRequest('Invalid status value. Must be either DRAFT or ACTIVE');
+        if(!input.name || !input.description || !input.price || !input.createdByClerkUserId) throw rpcBadRequest('Missing required fields');
+        if(input.price <= 0 || isNaN(input.price)) throw rpcBadRequest('Price must be a positive number');
+        if(input.status && !['DRAFT','ACTIVE'].includes(input.status)) throw rpcBadRequest('Invalid status value. Must be either DRAFT or ACTIVE');
 
     }
 
@@ -60,12 +60,12 @@ export class ProductService {
     //fetching a product by id
     async getProductById(input : {id : string}) {
 
-        if(!input.id) rpcNotFound('Missing required field: id');
-        if(!isValidObjectId(input.id)) rpcBadRequest('Invalid product id');
+        if(!input.id) throw rpcNotFound('Missing required field: id');
+        if(!isValidObjectId(input.id)) throw rpcBadRequest('Invalid product id');
 
         const product = await this.productModel.findById(input.id).exec();
 
-        if(!product) rpcNotFound('Product not found');
+        if(!product) throw rpcNotFound('Product not found');
 
         return product;
     }
