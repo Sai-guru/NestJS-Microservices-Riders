@@ -15,5 +15,4 @@ export class MediaController {
   ping(): any {
     return this.mediaService.ping();
   }
-  
 }
